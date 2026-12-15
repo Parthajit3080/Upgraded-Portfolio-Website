@@ -172,7 +172,7 @@ async function loadProject() {
         if (snapshot.exists()) {
             data = withProjectPresentation(snapshot.data(), id);
             renderProjectDetails(data);
-        } else if (!data) {
+        } else {
             container.innerHTML = '<section class="project-section"><h2>Project not found</h2><p>This project may have moved or been removed.</p></section>';
         }
     } catch (error) {

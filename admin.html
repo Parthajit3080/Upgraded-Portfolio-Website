@@ -37,6 +37,7 @@
         <div id="adminPanel" style="display:none;">
             <h1>Welcome Parthajit</h1>
             <button id="logoutBtn">Logout</button>
+            <p id="adminContentStatus" role="status" aria-live="polite"></p>
 
             <div class="admin-dashboard">
                 <aside class="admin-sidebar" aria-label="Admin sections">
@@ -112,7 +113,8 @@
             <div class="cert-form">
                 <input type="text" id="certTitle" placeholder="Certificate Title" aria-label="Certificate Title">
                 <input type="text" id="certIssuer" placeholder="Issued By" aria-label="Issued By">
-                <input type="text" id="certFileName" placeholder="File name (example: isi_cert.pdf)" aria-label="File name (example: isi_cert.pdf)">
+                <input type="text" id="certFileName" placeholder="File name (example: isi_cert.pdf)" aria-label="Certificate file name" aria-describedby="certificateFileHelp">
+                <small id="certificateFileHelp">First add the PDF, PNG, JPG, or WebP file to assets/certificates and publish it. Enter its exact file name here.</small>
                 <button id="addCertBtn" class="admin-btn">Add Certificate</button>
             </div>
 

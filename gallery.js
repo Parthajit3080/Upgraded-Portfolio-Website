@@ -8,6 +8,8 @@ const wrapper = document.getElementById("galleryWrapper");
 const modal = document.getElementById("imageModal");
 const modalImage = document.getElementById("modalImage");
 const modalClose = modal?.querySelector(".close-btn");
+const portfolioLink = document.querySelector(".gallery-home-btn[href]");
+const backToYears = document.querySelector(".back-to-years");
 let currentEvents = [];
 setupThemeToggle(document.getElementById("galleryThemeToggle"));
 
@@ -16,6 +18,8 @@ function yearFor(event) {
 }
 
 function renderFolders(events) {
+    portfolioLink.hidden = false;
+    backToYears.hidden = true;
     const years = new Map();
     events.forEach(event => {
         const year = yearFor(event);
@@ -43,9 +47,10 @@ function renderFolders(events) {
 }
 
 function showEvent(event, events) {
+    portfolioLink.hidden = true;
+    backToYears.hidden = false;
     const images = event.images.map(safeGalleryPath).filter(Boolean);
     wrapper.innerHTML = `
-        <button class="back-to-years" type="button">← All years</button>
         <article class="gallery-event">
             <h2>${escapeHtml(event.title || "Untitled event")}</h2>
             ${event.date ? `<p class="date">${escapeHtml(event.date)}</p>` : ""}
@@ -57,9 +62,14 @@ function showEvent(event, events) {
                 : `<p class="gallery-empty">No photographs are available for this event.</p>`}
         </article>`;
 
-    wrapper.querySelector(".back-to-years").addEventListener("click", () => renderFolders(events));
+    window.scrollTo({ top: 0, behavior: "instant" });
     setupReveal(wrapper);
 }
+
+backToYears.addEventListener("click", () => {
+    renderFolders(currentEvents);
+    window.scrollTo({ top: 0, behavior: "instant" });
+});
 
 wrapper.addEventListener("click", event => {
     const folder = event.target.closest(".event-folder");

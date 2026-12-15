@@ -1,8 +1,8 @@
 export function setupThemeToggle(button) {
     if (!button) return;
 
-    let initialTheme = "light";
-    try { initialTheme = localStorage.getItem("portfolio-theme") || "light"; } catch { /* Storage may be disabled. */ }
+    let initialTheme = "dark";
+    try { initialTheme = localStorage.getItem("portfolio-theme") || "dark"; } catch { /* Storage may be disabled. */ }
 
     const apply = theme => {
         const dark = theme === "dark";

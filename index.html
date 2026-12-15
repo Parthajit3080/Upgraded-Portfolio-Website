@@ -12,7 +12,7 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="light-mode">
+<body class="dark-mode">
 
 <a class="skip-link" href="#main-content">Skip to content</a>
 
@@ -184,7 +184,7 @@
             </svg>
             <div class="timeline-lane timeline-lane-two" role="group" aria-label="2024, Data Science Internship, 2025, then GATE; left to right">
             <span class="timeline-year-node" style="--marker-drop:0px" aria-label="2024">2024</span>
-            <article class="milestone" data-milestone="internship-2024" style="--milestone-order:0; --marker-drop:8px">
+            <article class="milestone" data-milestone="internship-2024" style="--milestone-order:0; --marker-drop:16px">
                 <span class="milestone-node" aria-hidden="true"></span>
                 <div class="milestone-summary">
                     <p class="milestone-date"><span class="milestone-date-period">July–October</span><span class="milestone-step">01</span></p>
@@ -202,8 +202,8 @@
                 </div>
             </article>
 
-            <span class="timeline-year-node" style="--marker-drop:16px" aria-label="2025">2025</span>
-            <article class="milestone" data-milestone="gate-2025" data-link-group="gate" style="--milestone-order:1; --marker-drop:24px">
+            <span class="timeline-year-node" style="--marker-drop:32px" aria-label="2025">2025</span>
+            <article class="milestone" data-milestone="gate-2025" data-link-group="gate" style="--milestone-order:1; --marker-drop:48px">
                 <span class="milestone-node" aria-hidden="true"></span>
                 <div class="milestone-summary">
                     <p class="milestone-date"><span class="milestone-date-period">March</span><span class="milestone-step">02</span></p>
@@ -237,7 +237,7 @@
                 </div>
             </article>
 
-            <article class="milestone milestone-featured" data-milestone="isi-special-mention" style="--milestone-order:3; --marker-drop:14px">
+            <article class="milestone milestone-featured" data-milestone="isi-special-mention" style="--milestone-order:3; --marker-drop:24px">
                 <span class="milestone-node" aria-hidden="true"></span>
                 <div class="milestone-summary">
                     <p class="milestone-date"><span class="milestone-date-period">July</span><span class="milestone-step">04</span></p>
@@ -254,7 +254,7 @@
                 </div>
             </article>
 
-            <span class="timeline-year-node" style="--marker-drop:24px" aria-label="2026">2026</span>
+            <span class="timeline-year-node" style="--marker-drop:48px" aria-label="2026">2026</span>
             </div>
             <div class="timeline-lane timeline-lane-three" role="group" aria-label="Steps 05 to 07, left to right">
             <article class="milestone" data-milestone="gate-2026" data-link-group="gate" style="--milestone-order:4; --marker-drop:0px">
@@ -273,7 +273,7 @@
                 </div>
             </article>
 
-            <article class="milestone" data-milestone="entrance-shortlists" style="--milestone-order:5; --marker-drop:12px">
+            <article class="milestone" data-milestone="entrance-shortlists" style="--milestone-order:5; --marker-drop:24px">
                 <span class="milestone-node" aria-hidden="true"></span>
                 <div class="milestone-summary">
                     <p class="milestone-date"><span class="milestone-date-period">April–May</span><span class="milestone-step">06</span></p>
@@ -288,7 +288,7 @@
                 </div>
             </article>
 
-            <article class="milestone milestone-admission" data-milestone="iit-kharagpur-admission" style="--milestone-order:6; --marker-drop:24px">
+            <article class="milestone milestone-admission" data-milestone="iit-kharagpur-admission" style="--milestone-order:6; --marker-drop:48px">
                 <span class="milestone-node" aria-hidden="true"></span>
                 <div class="milestone-summary">
                     <p class="milestone-date"><span class="milestone-step">07</span></p>
@@ -304,7 +304,6 @@
             </article>
 
             </div>
-            <div class="timeline-choice-heading"><span>Two Opportunities. One Choice.</span><small>Both programmes are scheduled for Nov–Dec 2026.</small></div>
             <div class="timeline-lane timeline-lane-two timeline-lane-reverse" role="group" aria-label="Steps 08 to 09, right to left">
             <article class="milestone milestone-programme" data-milestone="shield-bootcamp" data-link-group="winter-programmes" style="--milestone-order:7; --marker-drop:0px">
                 <span class="milestone-node" aria-hidden="true"></span>
@@ -317,12 +316,12 @@
                 <div class="milestone-details" id="milestone-detail-shield-bootcamp" aria-hidden="true">
                     <p class="detail-kicker">Nov–Dec 2026 · IIT Kharagpur</p>
                     <h3>Hardware security programme</h3>
-                    <p>Shortlisted for the SHIELD Bootcamp by SEAL, IIT Kharagpur, under the ISEA Phase III Project supported by MeitY, Government of India. This records shortlisting only; it does not indicate attendance or completion.</p>
+                    <p>Shortlisted for the SHIELD Bootcamp by SEAL, IIT Kharagpur, under the ISEA Phase III Project supported by MeitY, Government of India.</p>
                     <p class="milestone-choice-note">Later chose the CyStar Winter School at IIT Madras because the programme dates overlapped.</p>
                 </div>
             </article>
 
-            <article class="milestone milestone-chosen" data-milestone="cystar-winter-school" data-link-group="winter-programmes" style="--milestone-order:8; --marker-drop:18px">
+            <article class="milestone milestone-chosen" data-milestone="cystar-winter-school" data-link-group="winter-programmes" style="--milestone-order:8; --marker-drop:40px">
                 <span class="milestone-node" aria-hidden="true"></span>
                 <div class="milestone-summary">
                     <p class="milestone-date"><span class="milestone-date-period">Nov–Dec</span><span class="milestone-step">09</span></p>
@@ -340,11 +339,6 @@
         </div>
     </div>
 </section>
-
-
-
-
-
 
 
 
@@ -432,6 +426,24 @@
 
 <!-- PROJECTS (Prerendered fallback, refreshed from Firestore when available) -->
 <section id="projects" class="projects-section">
+    <div class="project-code-orbit" aria-hidden="true">
+        <span class="floating-code floating-code-one"><i></i><code>model.fit(data)</code></span>
+        <span class="floating-code floating-code-two"><i></i><code>ideas → impact</code></span>
+        <span class="floating-code"><i></i><code>while curious:</code></span>
+        <span class="floating-code"><i></i><code>explore(data)</code></span>
+        <span class="floating-code"><i></i><code>build(ideas)</code></span>
+        <span class="floating-code"><i></i><code>predict(x)</code></span>
+        <span class="floating-code"><i></i><code>for idea in ideas:</code></span>
+        <span class="floating-code"><i></i><code>return insight</code></span>
+        <span class="floating-code"><i></i><code>create()</code></span>
+        <span class="floating-code"><i></i><code>learn(features)</code></span>
+        <span class="floating-code"><i></i><code>train(model)</code></span>
+        <span class="floating-code"><i></i><code>visualize(results)</code></span>
+        <span class="floating-code"><i></i><code>data.transform()</code></span>
+        <span class="floating-code"><i></i><code>test(hypothesis)</code></span>
+        <span class="floating-code"><i></i><code>discover(patterns)</code></span>
+        <span class="floating-code"><i></i><code>return possibilities</code></span>
+    </div>
     <div class="container">
         <div class="projects-header">
             <div class="section-heading"><p class="section-kicker">02 / Selected work</p><h2>Built to <span class="highlight">explore.</span></h2></div>
@@ -526,12 +538,19 @@
                 </div>
                 <div class="filter-status certificate-filter-status" role="status" hidden></div>
             </div>
-            <button class="certificate-gallery-toggle" id="certificateGalleryToggle" type="button" aria-expanded="false">See All (5)</button>
+            <button class="certificate-gallery-toggle" id="certificateGalleryToggle" type="button" aria-expanded="false">See All (6)</button>
         </div>
 
         <div class="certificate-gallery-stage">
             <button class="certificate-gallery-arrow" id="certificateGalleryPrevious" type="button" aria-label="Previous certificate" title="Previous certificate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
             <div class="certificate-gallery-grid" id="certificatesContainer" role="list" aria-label="Certificates and achievements" data-expanded="false">
+            <article class="certificate-item" data-category="certification" style="--certificate-accent:#A6402B" role="listitem">
+                <button class="certificate-card-trigger" type="button" data-certificate-id="cystar-winter-school" aria-haspopup="dialog" aria-label="View Winter School on Decentralised Trust 2026 certificate">
+                    <span class="certificate-card-topline"><span class="certificate-card-category">Certification</span><span class="certificate-card-year">2026</span></span>
+                    <span class="certificate-card-art"><img class="certificate-thumbnail" src="assets/certificates/thumbnails/cystar-winter-school.png" alt="" decoding="async"><span class="certificate-card-number">01</span><span class="certificate-card-reflection" aria-hidden="true"></span></span>
+                    <span class="certificate-card-copy"><span class="certificate-card-title">Winter School on Decentralised Trust 2026</span><span class="certificate-card-meta">Cystar, IIT Madras</span></span>
+                </button>
+            </article>
             <article class="certificate-item is-featured" data-category="award" style="--certificate-accent:#1E40AF" role="listitem">
                 <button class="certificate-card-trigger" type="button" data-certificate-id="isi-top3" aria-haspopup="dialog" aria-label="View Special Mention, ISI Kolkata certificate">
                     <span class="certificate-card-topline"><span class="certificate-card-category">Award</span><span class="certificate-card-year">2025</span></span>
@@ -570,7 +589,7 @@
             </div>
             <button class="certificate-gallery-arrow" id="certificateGalleryNext" type="button" aria-label="Next certificate" title="Next certificate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
         </div>
-        <p class="certificate-gallery-count" id="certificateGalleryCount" aria-live="polite">Showing 4 of 5 credentials</p>
+        <p class="certificate-gallery-count" id="certificateGalleryCount" aria-live="polite">Showing 4 of 6 credentials</p>
     </div>
 </section>
 
@@ -644,6 +663,23 @@
 
 <!-- Research -->
 <section id="research" class="research-section">
+    <div class="research-objects" aria-hidden="true">
+        <div class="research-orbit"><svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="38"/><ellipse cx="50" cy="50" rx="16" ry="38"/><ellipse cx="50" cy="50" rx="38" ry="15"/><path d="M23 23 77 77M77 23 23 77"/><circle class="research-orbit-node" cx="50" cy="12" r="3"/><circle class="research-orbit-node" cx="23" cy="77" r="3"/></svg></div>
+        <span class="research-equation">f(x) <i>→</i> insight</span>
+        <svg class="research-chart" viewBox="0 0 88 50" fill="none"><path d="M5 4v40h78M12 37l16-5 13-18 14 10 23-18"/><circle cx="41" cy="14" r="2.5"/><circle cx="78" cy="6" r="2.5"/></svg>
+        <div class="research-orbit"><svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="38"/><ellipse cx="50" cy="50" rx="16" ry="38"/><ellipse cx="50" cy="50" rx="38" ry="15"/><path d="M23 23 77 77M77 23 23 77"/><circle class="research-orbit-node" cx="50" cy="12" r="3"/></svg></div>
+        <span class="research-equation">∑ <i>→</i> patterns</span>
+        <svg class="research-chart" viewBox="0 0 88 50" fill="none"><path d="M5 4v40h78M11 35l16-10 15 5 17-17 19-7"/><circle cx="27" cy="25" r="2.5"/><circle cx="59" cy="13" r="2.5"/></svg>
+        <span class="research-equation">P(x) <i>→</i> discovery</span>
+        <div class="research-orbit"><svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="38"/><ellipse cx="50" cy="50" rx="16" ry="38"/><ellipse cx="50" cy="50" rx="38" ry="15"/><circle class="research-orbit-node" cx="50" cy="12" r="3"/></svg></div>
+        <span class="research-equation">∇f <i>→</i> learning</span>
+        <svg class="research-chart" viewBox="0 0 88 50" fill="none"><path d="M5 4v40h78M12 34l14-19 15 14 17-8 18-16"/><circle cx="26" cy="15" r="2.5"/><circle cx="58" cy="21" r="2.5"/></svg>
+        <div class="research-orbit"><svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="36"/><ellipse cx="50" cy="50" rx="22" ry="36"/><path d="M15 50h70M25 25l50 50"/><circle class="research-orbit-node" cx="75" cy="75" r="3"/></svg></div>
+        <span class="research-equation">x + y <i>→</i> ideas</span>
+        <svg class="research-chart" viewBox="0 0 88 50" fill="none"><path d="M5 4v40h78M12 36l14-4 14-13 14 6 23-17"/><circle cx="40" cy="19" r="2.5"/><circle cx="77" cy="8" r="2.5"/></svg>
+        <span class="research-equation">Σ data <i>→</i> knowledge</span>
+        <div class="research-orbit"><svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="38"/><ellipse cx="50" cy="50" rx="12" ry="38"/><path d="M12 50h76M23 23l54 54M77 23 23 77"/><circle class="research-orbit-node" cx="12" cy="50" r="3"/></svg></div>
+    </div>
     <div class="container">
         <div class="section-heading"><p class="section-kicker">06 / Inquiry</p><h2>Questions worth <span class="highlight">pursuing.</span></h2></div>
         <div class="research-grid" id="researchContainer">
@@ -774,6 +810,7 @@ I’m glad to hear from researchers, engineers, students, and curious minds. Sen
                     <button type="button" data-certificate-zoom-out aria-label="Zoom out">−</button><span data-certificate-zoom-label>100%</span><button type="button" data-certificate-zoom-in aria-label="Zoom in">+</button><button type="button" data-certificate-zoom-reset>Reset</button>
                 </div>
                 <div class="certificate-modal-stage" id="certificateModalDocument"></div>
+                <p class="certificate-viewer-help">Use + to zoom. If the document does not display, select View Original.</p>
             </div>
             <div class="certificate-modal-details">
                 <span class="certificate-modal-category" id="certificateModalCategory"></span>

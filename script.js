@@ -58,9 +58,8 @@ async function renderCollection(name, selector, renderItem, emptyMessage, should
             .sort(byOrder)
             .filter(shouldInclude);
 
-        const hasFallback = container.querySelector(".project-item, .certificate-item, .skill-pill, .achievement-card, .research-card");
         if (!records.length) {
-            if (!hasFallback) setState(container, emptyMessage);
+            setState(container, emptyMessage);
             return records;
         }
 
@@ -597,7 +596,7 @@ async function loadCertificates() {
             container.querySelectorAll(":scope > .certificate-item").forEach((card, index) => card.style.setProperty("--reveal-delay", `${index * 75}ms`));
             const filters = document.querySelector('.filter-tabs[data-filter-group="certificates"]');
             filters?.applyFilter?.(filters.dataset.activeFilter || "all");
-        }
+        } else setState(container, "No certificates have been added yet.");
     } catch (error) {
         console.info("Using bundled certificate content because Firestore is unavailable.", error);
     }
@@ -624,6 +623,7 @@ async function loadSkills() {
             console.info("Skill type records are unavailable; using skill assignments.", error);
         }
         if (!records.length) {
+            setState(container, "No skills have been added yet.");
             setupToolkitInteractions(container);
             return;
         }
@@ -678,33 +678,6 @@ async function loadSkills() {
         }
         setupToolkitInteractions(container);
     }
-}
-
-async function loadAchievements() {
-    const records = await renderCollection("achievements", "#achievementsContainer", ({ data }) => `
-        <article class="achievement-card">
-            <div class="ach-icon" aria-hidden="true">${escapeHtml(data.icon || "•")}</div>
-            <h3>${escapeHtml(data.title || "")}</h3>
-            ${data.subtitle ? `<p class="ach-main">${escapeHtml(data.subtitle)}</p>` : ""}
-            ${data.description ? `<p class="ach-sub">${escapeHtml(data.description)}</p>` : ""}
-        </article>
-    `, "No achievements have been added yet.", ({ data }) =>
-        !/math talent|nptel|data science internship/i.test(`${data.title || ""} ${data.subtitle || ""}`)
-    );
-
-    const toggle = $("#achievementsToggleBtn");
-    if (toggle && records?.length) {
-        const cards = Array.from(document.querySelectorAll("#achievementsContainer .achievement-card"));
-        let expanded = false;
-        toggle.hidden = cards.length <= 6;
-        cards.forEach((card, index) => { card.hidden = index >= 6; });
-        toggle.textContent = "See all achievements";
-        toggle.onclick = () => {
-            expanded = !expanded;
-            cards.forEach((card, index) => { card.hidden = !expanded && index >= 6; });
-            toggle.textContent = expanded ? "Show fewer achievements" : "See all achievements";
-        };
-    } else if (toggle) toggle.hidden = true;
 }
 
 async function loadResearch() {
@@ -1319,16 +1292,19 @@ function setupHeroNetwork() {
     let height = 0;
     let frame = 0;
     let visible = true;
+    let previousTime = 0;
 
     const draw = time => {
         frame = 0;
         context.clearRect(0, 0, width, height);
         const accent = getComputedStyle(document.body).getPropertyValue("--hero-signal").trim() || "#28777c";
-        const maxDistance = Math.min(166, Math.max(108, width * 0.13));
+        const maxDistance = Math.min(190, Math.max(135, width * 0.16));
+        const delta = previousTime && time ? Math.min((time - previousTime) / 16.67, 2) : 0;
+        previousTime = time || 0;
         nodes.forEach((node, index) => {
             if (!reducedMotion && time) {
-                node.x += Math.cos(node.phase + time * 0.00013) * node.drift;
-                node.y += Math.sin(node.phase + time * 0.0001) * node.drift;
+                node.x += Math.cos(node.phase + time * 0.00022) * node.drift * delta;
+                node.y += Math.sin(node.phase + time * 0.00018) * node.drift * delta;
                 if (node.x < 0) node.x += width;
                 if (node.x > width) node.x -= width;
                 if (node.y < 0) node.y += height;
@@ -1347,14 +1323,24 @@ function setupHeroNetwork() {
                 context.moveTo(x, y);
                 context.lineTo(other.x, other.y);
                 context.strokeStyle = accent;
-                context.globalAlpha = (1 - distance / maxDistance) * 0.2;
-                context.lineWidth = 0.82;
+                const strength = 1 - distance / maxDistance;
+                context.globalAlpha = strength * 0.43;
+                context.lineWidth = 1;
                 context.stroke();
+                if (!reducedMotion && (index * 17 + next * 7) % 13 === 0) {
+                    const progress = ((time * 0.00018 + node.phase / (Math.PI * 2)) % 1);
+                    context.beginPath();
+                    context.arc(x + (other.x - x) * progress, y + (other.y - y) * progress, 1.8, 0, Math.PI * 2);
+                    context.fillStyle = accent;
+                    context.globalAlpha = strength * Math.sin(progress * Math.PI) * 0.9;
+                    context.fill();
+                }
             }
             context.beginPath();
-            context.arc(x, y, pointerDistance < 125 ? 2.3 : 1.5, 0, Math.PI * 2);
+            const pulse = reducedMotion ? 0 : (Math.sin(time * 0.0011 + node.phase) + 1) * 0.35;
+            context.arc(x, y, (pointerDistance < 125 ? 2.9 : 2) + pulse, 0, Math.PI * 2);
             context.fillStyle = accent;
-            context.globalAlpha = pointerDistance < 125 ? 0.66 : 0.42;
+            context.globalAlpha = pointerDistance < 125 ? 0.95 : 0.76;
             context.fill();
         });
         context.globalAlpha = 1;
@@ -1370,9 +1356,9 @@ function setupHeroNetwork() {
         canvas.height = Math.round(height * scale);
         context.setTransform(scale, 0, 0, scale, 0, 0);
         nodes.length = 0;
-        const count = Math.max(24, Math.round(width / 20));
+        const count = Math.min(110, Math.max(30, Math.round(width * height / 14000)));
         for (let index = 0; index < count; index++) {
-            nodes.push({ x: Math.random() * width, y: Math.random() * height, phase: Math.random() * Math.PI * 2, drift: 0.12 + Math.random() * 0.22 });
+            nodes.push({ x: Math.random() * width, y: Math.random() * height, phase: Math.random() * Math.PI * 2, drift: 0.22 + Math.random() * 0.3 });
         }
         if (!frame) draw();
     };
@@ -1390,12 +1376,105 @@ function setupHeroNetwork() {
         new IntersectionObserver(entries => {
             visible = entries[0].isIntersecting;
             if (visible && !frame && !reducedMotion) frame = requestAnimationFrame(draw);
-            if (!visible && frame) cancelAnimationFrame(frame);
+            if (!visible && frame) {
+                cancelAnimationFrame(frame);
+                frame = 0;
+                previousTime = 0;
+            }
         }, { rootMargin: "120px" }).observe(hero);
     }
 }
 
+function setupFloatingBackgrounds() {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const codeTemplate = document.querySelector("#projects > .project-code-orbit");
+    const shapeTemplate = document.querySelector("#research > .research-objects");
+    const codeItems = codeTemplate ? [...codeTemplate.children] : [];
+    const shapeItems = shapeTemplate ? [...shapeTemplate.children] : [];
+    const addLayer = (section, template, offset) => {
+        if (!template) return;
+        const layer = template.cloneNode(false);
+        const source = template === codeTemplate ? codeItems : shapeItems;
+        for (let index = 0; index < Math.min(4, source.length); index++) {
+            layer.append(source[(index + offset) % source.length].cloneNode(true));
+        }
+        section.prepend(layer);
+    };
+    document.querySelectorAll("main > section:not(#about):not(#achievements)").forEach((section, index) => {
+        section.classList.add("floating-background-section");
+        if (section.id !== "projects") addLayer(section, codeTemplate, index * 2);
+        if (section.id !== "research") addLayer(section, shapeTemplate, index * 2);
+    });
+    codeItems.slice(4).forEach(element => element.remove());
+    shapeItems.slice(4).forEach(element => element.remove());
+    const layers = [...document.querySelectorAll(".project-code-orbit, .research-objects")];
+    const animations = new Map();
+    const random = (min, max) => min + Math.random() * (max - min);
+    let running = false;
+    const visibleLayers = new WeakMap();
+    const observer = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            visibleLayers.set(entry.target, entry.isIntersecting);
+            [...entry.target.children].forEach(element => {
+                const animation = animations.get(element);
+                if (!animation) return;
+                if (entry.isIntersecting && running) animation.play();
+                else animation.pause();
+            });
+        });
+    }, { rootMargin: "120px" }) : null;
+    layers.forEach(layer => observer?.observe(layer));
+
+    const start = () => {
+        if (running || reducedMotion.matches || !Element.prototype.animate) return;
+        running = true;
+        layers.forEach(layer => {
+            layer.classList.add("has-random-motion");
+            [...layer.children].forEach(element => {
+                const dimensions = () => {
+                    const bounds = element.getBoundingClientRect();
+                    return { width: element.offsetWidth || bounds.width || 80, height: element.offsetHeight || bounds.height || 60 };
+                };
+                const initialSize = dimensions();
+                let x = random(0, Math.max(0, layer.clientWidth - initialSize.width));
+                let y = random(0, Math.max(0, layer.clientHeight - initialSize.height));
+                let angle = random(-12, 12);
+                const move = () => {
+                    if (!running) return;
+                    const size = dimensions();
+                    const maxX = Math.max(0, layer.clientWidth - size.width);
+                    const maxY = Math.max(0, layer.clientHeight - size.height);
+                    x = Math.min(x, maxX);
+                    y = Math.min(y, maxY);
+                    const nextX = random(0, maxX);
+                    const nextY = random(0, maxY);
+                    const nextAngle = random(-18, 18);
+                    const duration = random(12000, 24000);
+                    const animation = element.animate([
+                        { transform: `translate3d(${x}px, ${y}px, 0) rotate(${angle}deg)` },
+                        { transform: `translate3d(${nextX}px, ${nextY}px, 0) rotate(${nextAngle}deg)` }
+                    ], { duration, easing: "ease-in-out", fill: "forwards" });
+                    animations.set(element, animation);
+                    if (visibleLayers.get(layer) === false) animation.pause();
+                    animation.onfinish = () => { x = nextX; y = nextY; angle = nextAngle; move(); };
+                };
+                move();
+            });
+        });
+    };
+    const updateMotion = () => {
+        if (!reducedMotion.matches) { start(); return; }
+        running = false;
+        animations.forEach(animation => animation.cancel());
+        animations.clear();
+        layers.forEach(layer => layer.classList.remove("has-random-motion"));
+    };
+    reducedMotion.addEventListener?.("change", updateMotion);
+    updateMotion();
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
+    setupFloatingBackgrounds();
     setupThemeToggle($("#themeToggle"));
     setupFileModal();
     setupCertificateModal();

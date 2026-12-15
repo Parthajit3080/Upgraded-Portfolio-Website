@@ -20,6 +20,11 @@ import { escapeHtml, safeAssetFilename, safeExternalUrl } from "./safe-content.j
 
 export const certificateSeeds = [
     {
+        id: "cystar-winter-school", title: "Winter School on Decentralised Trust 2026", issuer: "Cystar, IIT Madras", year: "2026",
+        image: "assets/certificates/thumbnails/cystar-winter-school.png", fileName: "Cystar_IITM_Winter_School_Certificate.pdf", category: "Certification", featured: false,
+        accentColor: "#A6402B", skills: [], summary: ""
+    },
+    {
         id: "isi-top3", title: "Special Mention · ISI Kolkata", issuer: "Tenth Summer School on Computer Vision", year: "2025",
         image: "assets/certificates/thumbnails/isi-top3.png", fileName: "ECSU Special Mention.pdf", category: "Award", featured: true,
         accentColor: "#1E40AF", skills: ["Computer Vision", "GANs"],
@@ -59,13 +64,10 @@ const categoryClass = value => String(value || "Certification").toLowerCase();
 
 function findSeed(record) {
     const data = record.data || {};
-    const haystack = `${record.id || ""} ${data.title || ""} ${data.issuer || ""} ${data.fileName || ""}`.toLowerCase();
-    return certificateSeeds.find(item => haystack.includes(item.id) ||
-        (item.id === "isi-top3" && /special mention|top.?3/i.test(haystack)) ||
-        (item.id === "isi-participation" && /participation|tenth summer school/i.test(haystack)) ||
-        (item.id === "ideas-internship" && /ideas|internship/i.test(haystack)) ||
-        (item.id === "nptel-ml" && /nptel|introduction to machine learning/i.test(haystack)) ||
-        (item.id === "ramanujan-rank3" && /ramanujan|talent search/i.test(haystack))) || null;
+    const filename = safeAssetFilename(data.fileName || data.document || "").toLowerCase();
+    return certificateSeeds.find(item => record.id === item.id ||
+        (filename && filename === item.fileName.toLowerCase()) ||
+        (!filename && String(data.title || "").trim().toLowerCase() === item.title.toLowerCase())) || null;
 }
 
 function normalizedImage(value, fallback) {
@@ -87,9 +89,9 @@ export function normalizeCertificate(record) {
     const rawCategory = String(data.category || seed.category || "Certification");
     const skills = Array.isArray(data.skills) ? data.skills : seed.skills;
     const fileName = safeAssetFilename(data.fileName || data.document || seed.fileName || "");
-    const id = seed.id || String(record.id || data.id || "certificate").replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 80);
-    let issuer = String(seed.issuer || data.issuer || "").trim();
-    let year = String(seed.year || data.year || "").trim();
+    const id = String(record.id || data.id || seed.id || "certificate").replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 80);
+    let issuer = String(data.issuer || seed.issuer || "").trim();
+    let year = String(data.year || seed.year || "").trim();
     if (!seed.id && !year) {
         const match = issuer.match(/(?:\s*[·,–-]\s*|\s+)((?:19|20)\d{2})$/);
         if (match) { year = match[1]; issuer = issuer.slice(0, match.index).trim(); }
@@ -97,15 +99,15 @@ export function normalizeCertificate(record) {
     const item = {
         ...seed,
         id,
-        title: String(seed.title || data.title || "Certificate"),
+        title: String(data.title || seed.title || "Certificate"),
         issuer,
         year,
-        image: normalizedImage(data.image || data.thumbnail || thumbnailFallback, thumbnailFallback),
-        category: seed.id ? seed.category : (categories.has(rawCategory) ? rawCategory : "Certification"),
+        image: normalizedImage(data.image || data.thumbnail || thumbnailFallback || fileName, thumbnailFallback),
+        category: categories.has(rawCategory) ? rawCategory : "Certification",
         featured: typeof data.featured === "boolean" ? data.featured : Boolean(seed.featured),
         accentColor: /^#[0-9a-f]{6}$/i.test(String(data.accentColor || "")) ? data.accentColor : (seed.accentColor || "#A6402B"),
         skills: [...new Set((Array.isArray(skills) ? skills : []).map(value => String(value).trim()).filter(Boolean))].slice(0, 4),
-        summary: String(data.summary || data.description || seed.summary || "Credential awarded for completed academic or professional work."),
+        summary: String(data.summary || data.description || seed.summary || ""),
         fileName,
         verifyUrl: safeExternalUrl(data.verifyUrl || data.verificationUrl || seed.verifyUrl || ""),
         verifyLabel: String(data.verifyLabel || seed.verifyLabel || "Verify with issuer")
@@ -123,10 +125,12 @@ export function renderCertificateCard(item) {
     const year = escapeHtml(item.year || "");
     const issuer = escapeHtml(item.issuer || "");
     const ribbon = item.featured ? '<span class="certificate-card-ribbon">Featured</span>' : "";
+    const pdf = item.fileName && /\.pdf$/i.test(item.fileName);
+    const preview = image ? '<img class="certificate-thumbnail" src="' + image + '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true">' : pdf ? '<iframe class="certificate-card-pdf" src="assets/certificates/' + encodeURIComponent(item.fileName) + '#toolbar=0&navpanes=0&view=Fit" title="" tabindex="-1" loading="lazy"></iframe>' : '';
     return '<article class="certificate-item' + (item.featured ? " is-featured" : "") + '" data-category="' + escapeHtml(categoryClass(item.category)) + '" style="--certificate-accent:' + accent + '" role="listitem">' +
         '<button class="certificate-card-trigger" type="button" data-certificate-id="' + id + '" aria-haspopup="dialog" aria-label="View ' + title + ' certificate">' +
             '<span class="certificate-card-topline"><span class="certificate-card-category">' + category + '</span><span class="certificate-card-year">' + year + '</span></span>' +
-            '<span class="certificate-card-art"><img class="certificate-thumbnail" src="' + image + '" alt="" loading="lazy" decoding="async"><span class="certificate-card-number"></span><span class="certificate-card-reflection" aria-hidden="true"></span>' + ribbon + '</span>' +
+            '<span class="certificate-card-art"><span class="certificate-preview-fallback">Open certificate</span>' + preview + '<span class="certificate-card-number"></span><span class="certificate-card-reflection" aria-hidden="true"></span>' + ribbon + '</span>' +
             '<span class="certificate-card-copy"><span class="certificate-card-title">' + title + '</span><span class="certificate-card-meta">' + issuer + '</span></span>' +
         '</button></article>';
 }
@@ -377,10 +381,16 @@ export function setupCertificateModal() {
     const applyZoom = value => {
         zoom = Math.max(1, Math.min(2.5, value));
         const media = documentStage.querySelector("img, iframe");
-        if (media) media.style.transform = `scale(${zoom})`;
+        if (media?.tagName === "IFRAME") {
+            media.style.width = `${zoom * 100}%`;
+            media.style.height = `calc(min(840px, 86vh) * ${zoom})`;
+        } else if (media) {
+            media.style.width = `${zoom * 100}%`;
+        }
         if (zoomLabel) zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
     };
     const open = (trigger, item) => {
+        window.clearTimeout(closeTimer);
         previousFocus = trigger;
         const title = document.getElementById("certificateModalTitle");
         const metadata = document.getElementById("certificateModalMeta");
@@ -397,6 +407,7 @@ export function setupCertificateModal() {
         category.textContent = item.category;
         category.style.setProperty("--certificate-accent", item.accentColor);
         summary.textContent = item.summary;
+        summary.hidden = !item.summary;
         skills.replaceChildren(...item.skills.map(skill => {
             const pill = document.createElement("span");
             pill.textContent = skill;
@@ -422,13 +433,13 @@ export function setupCertificateModal() {
         const extension = fileName.split(".").pop().toLowerCase();
         if (fileName && extension === "pdf") {
             const frame = document.createElement("iframe");
-            frame.src = `assets/certificates/${encodeURIComponent(fileName)}#toolbar=0&navpanes=0&view=Fit`;
+            frame.src = `${originalUrl}#toolbar=0&navpanes=0&view=Fit`;
             frame.title = `${item.title} certificate scan`;
             frame.className = "certificate-modal-pdf";
             documentStage.append(frame);
         } else {
             const image = document.createElement("img");
-            image.src = item.image;
+            image.src = originalUrl;
             image.alt = `${item.title} certificate scan`;
             image.className = "certificate-modal-image";
             image.draggable = false;

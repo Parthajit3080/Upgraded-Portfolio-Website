@@ -6,9 +6,7 @@ import {
     doc,
     getDoc,
     updateDoc,
-    writeBatch,
-    query,
-    orderBy
+    writeBatch
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 import {
@@ -72,7 +70,17 @@ function sortByDisplayOrder(documents) {
 
 async function nextDisplayOrder(collectionName) {
     const snapshot = await getDocs(collection(db, collectionName));
-    return snapshot.size;
+    return Math.max(-1, ...snapshot.docs.map(item => Number(item.data().order)).filter(Number.isFinite)) + 1;
+}
+
+async function missingAsset(paths) {
+    for (const path of [...new Set(paths.filter(Boolean))]) {
+        try {
+            const response = await fetch(encodeURI(path), { cache: "no-store" });
+            if (!response.ok || /text\/html/i.test(response.headers.get("content-type") || "")) return path;
+        } catch { return path; }
+    }
+    return "";
 }
 
 window.moveContentItem = async function(collectionName, id, direction) {
@@ -169,13 +177,13 @@ document.addEventListener("DOMContentLoaded", () => {
         adminPanel.style.display = "block";
         if (loginTitle) loginTitle.style.display = "none";
 
-        loadMessages();
-        loadProjects();
-        loadCertificates();
-        loadSkills();
-        loadAchievements();
-        loadResearch();
-        loadGalleryEvents();
+        [loadMessages, loadProjects, loadCertificates, loadSkills, loadAchievements, loadResearch, loadGalleryEvents].forEach(load => {
+            load().catch(error => {
+                console.error("Could not load admin content.", error);
+                const status = document.getElementById("adminContentStatus");
+                if (status) status.textContent = "Some admin content could not be loaded. Check your connection and access, then refresh.";
+            });
+        });
     } else {
         loginSection.style.display = "block";
         adminPanel.style.display = "none";
@@ -246,7 +254,7 @@ document.getElementById("addProjectBtn").addEventListener("click", async () => {
         alert("Use HTTP(S) links for project URLs.");
         return;
     }
-    if (fileInput && (!fileName || !projectPreviewExtensions.has(fileName.split(".").pop().toLowerCase()))) {
+    if (fileInput && (!fileName || fileInput !== fileName || !projectPreviewExtensions.has(fileName.split(".").pop().toLowerCase()))) {
         alert("Preview must be an image, PDF, or MP4, WebM, or OGG file from the project assets folder.");
         return;
     }
@@ -254,10 +262,16 @@ document.getElementById("addProjectBtn").addEventListener("click", async () => {
     const invalidResult = screenshots.some((filename, index) => {
         if (!resultInputs[index]) return false;
         const extension = filename.split(".").pop().toLowerCase();
-        return !filename || !projectResultExtensions.has(extension);
+        return !filename || filename !== resultInputs[index] || !projectResultExtensions.has(extension);
     });
     if (invalidResult) {
         alert("Each result must be an image or MP4, WebM, or OGG video filename from the project assets folder.");
+        return;
+    }
+
+    const missingProjectFile = await missingAsset([fileName, ...screenshots].filter(Boolean).map(name => `assets/projects/${name}`));
+    if (missingProjectFile) {
+        alert(`File not found: ${missingProjectFile}. Publish it in assets/projects first and check the spelling.`);
         return;
     }
 
@@ -344,11 +358,20 @@ document.getElementById("addCertBtn").addEventListener("click", async () => {
     const fileInput = document.getElementById("certFileName").value.trim();
     const fileName = safeAssetFilename(fileInput);
 
-    if (!title || !issuer || !fileName) {
-        alert("Enter a title, issuer, and a valid certificate file name.");
+    if (!title || !issuer || !fileName || fileInput !== fileName || !/\.(pdf|png|jpe?g|webp)$/i.test(fileName)) {
+        alert("Enter a title, issuer, and exact PDF, PNG, JPG, or WebP file name (without a folder path).");
         return;
     }
 
+    try {
+        const response = await fetch(`assets/certificates/${encodeURIComponent(fileName)}`, { method: "GET", cache: "no-store" });
+        if (!response.ok || /text\/html/i.test(response.headers.get("content-type") || "")) throw new Error("File not found");
+    } catch (error) {
+        alert("Could not find this certificate file. Add it to assets/certificates and publish it first, then check the spelling and try again.");
+        return;
+    }
+
+    try {
     // 🔁 UPDATE MODE
     if (editingCertificateId) {
 
@@ -383,6 +406,10 @@ document.getElementById("addCertBtn").addEventListener("click", async () => {
     document.getElementById("certFileName").value = "";
 
     loadCertificates();
+    } catch (error) {
+        console.error("Could not save certificate.", error);
+        alert("Could not save the certificate. Check your connection and access, then try again.");
+    }
 });
 
     // ➕ ADD SKILL (NEW STRUCTURE)
@@ -419,6 +446,7 @@ document.getElementById("addCertBtn").addEventListener("click", async () => {
             updatedAt: new Date()
         };
 
+        try {
         const wasEditing = Boolean(editingSkillId);
         if (wasEditing) {
             await updateDoc(doc(db, "skills", editingSkillId), skillFields);
@@ -439,6 +467,10 @@ document.getElementById("addCertBtn").addEventListener("click", async () => {
         document.getElementById("skillContext").value = "";
         document.getElementById("skillCategory").value = "";
         loadSkills();
+        } catch (error) {
+            console.error("Could not save skill.", error);
+            alert("Could not save the skill. Check your connection and access, then try again.");
+        }
     });
 
     document.getElementById("addSkillCategoryBtn").addEventListener("click", async () => {
@@ -633,7 +665,10 @@ async function loadMessages() {
         .map(docSnap => ({ id: docSnap.id, data: docSnap.data() }))
         .sort((left, right) => (toDate(right.data.createdAt)?.getTime() || 0) - (toDate(left.data.createdAt)?.getTime() || 0));
 
+    if (!messages.length) container.textContent = "No messages yet.";
     messages.forEach(({ id, data }) => {
+        id = safeDocumentId(id);
+        if (!id) return;
         const sentAt = toDate(data.createdAt);
         const hasSentAt = sentAt && !Number.isNaN(sentAt.getTime());
         const sentLabel = hasSentAt
@@ -1163,15 +1198,9 @@ async function loadGalleryEvents() {
 
     galleryList.innerHTML = "";
 
-    const q = query(
-        collection(db, "gallery"),
-        orderBy("order", "asc")
-    );
+    const snapshot = await getDocs(collection(db, "gallery"));
 
-    const snapshot =
-        await getDocs(q);
-
-    snapshot.forEach((docSnap) => {
+    sortByDisplayOrder(snapshot.docs).forEach((docSnap) => {
 
         const data = docSnap.data();
 
@@ -1219,10 +1248,8 @@ if (galleryForm) {
         const date =
             document.getElementById("galleryDate").value.trim();
         
-        const order =
-            parseInt(
-                document.getElementById("galleryOrder").value
-            ) || 999;
+        const orderValue = document.getElementById("galleryOrder").value.trim();
+        const order = orderValue === "" ? 999 : Number(orderValue);
 
         const coverImage =
             document.getElementById("galleryCoverImage").value.trim();
@@ -1240,8 +1267,14 @@ if (galleryForm) {
         const coverInput = coverImage;
         const safeCover = coverInput ? safeGalleryPath(coverInput) : "";
 
-        if (!title || !date || safeImages.length !== images.length || (coverInput && !safeCover)) {
+        if (!title || !date || !Number.isFinite(order) || safeImages.length !== images.length || (coverInput && !safeCover) || [...safeImages, safeCover].filter(Boolean).some(path => !/\.(png|jpe?g|webp|gif)$/i.test(path))) {
             alert("Enter an event title and date, and use image paths inside assets/gallery/.");
+            return;
+        }
+
+        const missingGalleryFile = await missingAsset([...safeImages, safeCover]);
+        if (missingGalleryFile) {
+            alert(`Image not found: ${missingGalleryFile}. Publish it first and check the path.`);
             return;
         }
 
@@ -1342,7 +1375,7 @@ window.editGallery = async function(id) {
         data.date || "";
     
     document.getElementById("galleryOrder").value =
-        data.order || "";
+        data.order ?? "";
 
     document.getElementById("galleryCoverImage").value =
         data.coverImage || (data.images || [])[0] || "";

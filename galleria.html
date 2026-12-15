@@ -7,12 +7,13 @@
     <meta name="theme-color" content="#f5f3ee">
     <title>Galleria — Parthajit Das</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=gallery-nav-2">
 </head>
-<body class="gallery-page light-mode">
+<body class="gallery-page dark-mode">
     <a class="skip-link" href="#gallery-main">Skip to gallery</a>
     <header class="gallery-topbar">
         <a class="gallery-home-btn" href="index.html#home">← Portfolio</a>
+        <button class="gallery-home-btn back-to-years" type="button" hidden>← All years</button>
 <button id="galleryThemeToggle" class="gallery-theme-toggle" type="button" aria-label="Switch to dark mode">☾</button>
     </header>
     <main id="gallery-main" class="gallery-container">
@@ -23,6 +24,6 @@
         <button class="close-btn" type="button" aria-label="Close photo preview">&times;</button>
         <img id="modalImage" alt="Expanded gallery photograph">
     </div>
-    <script type="module" src="gallery.js"></script>
+    <script type="module" src="gallery.js?v=gallery-nav-2"></script>
 </body>
 </html>
