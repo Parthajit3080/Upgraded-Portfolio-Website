@@ -82,6 +82,8 @@ function normalizedImage(value, fallback) {
 export function normalizeCertificate(record) {
     const data = record.data || {};
     const seed = findSeed(record) || seedById.get(record.id) || {};
+    const isCystarWinterSchool = /cystar_iitm_winter_school_certificate\.pdf/i.test(String(data.fileName || data.document || "")) || /winter school on decentralised trust/i.test(String(data.title || ""));
+    const thumbnailFallback = seed.image || (isCystarWinterSchool ? "assets/certificates/thumbnails/cystar-winter-school.png" : "");
     const rawCategory = String(data.category || seed.category || "Certification");
     const skills = Array.isArray(data.skills) ? data.skills : seed.skills;
     const fileName = safeAssetFilename(data.fileName || data.document || seed.fileName || "");
@@ -98,7 +100,7 @@ export function normalizeCertificate(record) {
         title: String(seed.title || data.title || "Certificate"),
         issuer,
         year,
-        image: normalizedImage(data.image || data.thumbnail || seed.image, seed.image || ""),
+        image: normalizedImage(data.image || data.thumbnail || thumbnailFallback, thumbnailFallback),
         category: seed.id ? seed.category : (categories.has(rawCategory) ? rawCategory : "Certification"),
         featured: typeof data.featured === "boolean" ? data.featured : Boolean(seed.featured),
         accentColor: /^#[0-9a-f]{6}$/i.test(String(data.accentColor || "")) ? data.accentColor : (seed.accentColor || "#A6402B"),
