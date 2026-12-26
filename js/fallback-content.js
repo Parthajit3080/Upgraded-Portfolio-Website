@@ -9,7 +9,9 @@ export const JOURNEY_PLANNER_PROJECT = {
         techStack: "Python, SQLite, GTFS, MapLibre GL JS",
         dataset: "October 2026 Delhi bus ticket records and a static Delhi bus GTFS feed.",
         liveWebsite: "https://crowdedness-aware-journey-planner.vercel.app/",
-        github: "https://github.com/Parthajit3080/crowdedness-aware-journey-planner"
+        github: "https://github.com/Parthajit3080/crowdedness-aware-journey-planner",
+        fileName: "journey-planner-walkthrough.mp4",
+        screenshots: ["journey-planner-walkthrough.mp4"]
     }
 };
 
