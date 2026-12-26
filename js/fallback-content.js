@@ -1,4 +1,20 @@
+export const JOURNEY_PLANNER_PROJECT = {
+    id: "crowdedness-aware-journey-planner",
+    data: {
+        title: "Crowdedness-Aware Journey Planner",
+        year: "2026",
+        category: "Systems",
+        shortDesc: "Compares Delhi bus journeys by travel time and estimated crowding using ticket records and GTFS schedules.",
+        description: "The planner compares direct and one-transfer bus journeys in Delhi and presents fastest, balanced, and more comfortable options. It matches ticketed boardings and destinations to scheduled trips to estimate passenger loads between stops, then maps the alternatives with stop-by-stop timetables.\n\nThe bundled model matched 34.6% of ticket records to the schedule. The planner flags crowding estimates as limited data.",
+        techStack: "Python, SQLite, GTFS, MapLibre GL JS",
+        dataset: "October 2026 Delhi bus ticket records and a static Delhi bus GTFS feed.",
+        liveWebsite: "https://crowdedness-aware-journey-planner.vercel.app/",
+        github: "https://github.com/Parthajit3080/crowdedness-aware-journey-planner"
+    }
+};
+
 export const FALLBACK_PROJECTS = [
+    JOURNEY_PLANNER_PROJECT,
     {
         id: "agrivision",
         data: {

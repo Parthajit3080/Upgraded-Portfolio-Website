@@ -3,7 +3,7 @@ import { setupThemeToggle } from "./js/theme.js";
 import { setupReveal } from "./js/reveal.js";
 import { normalizeCertificate, renderCertificateCard, setupCertificateControls, setupCertificateModal } from "./js/certificates.js";
 import { renderSkillGroups, setupToolkitInteractions } from "./js/toolkit.js";
-import { withProjectPresentation } from "./js/fallback-content.js";
+import { JOURNEY_PLANNER_PROJECT, withProjectPresentation } from "./js/fallback-content.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const byOrder = (left, right) =>
@@ -46,17 +46,18 @@ function setState(container, message, kind = "empty") {
     container.innerHTML = `<p class="content-state" role="status" data-state="${kind}">${escapeHtml(message)}</p>`;
 }
 
-async function renderCollection(name, selector, renderItem, emptyMessage, shouldInclude = () => true) {
+async function renderCollection(name, selector, renderItem, emptyMessage, shouldInclude = () => true, bundledRecords = []) {
     const container = $(selector);
     if (!container) return [];
 
     try {
         const { collection, getDocs, db } = await getFirebaseModules();
         const snapshot = await getDocs(collection(db, name));
-        const records = snapshot.docs
-            .map(snapshotDoc => ({ id: snapshotDoc.id, data: snapshotDoc.data() }))
-            .sort(byOrder)
-            .filter(shouldInclude);
+        const savedRecords = snapshot.docs.map(snapshotDoc => ({ id: snapshotDoc.id, data: snapshotDoc.data() }));
+        const extraRecords = bundledRecords.filter(bundled =>
+            !savedRecords.some(saved => saved.id === bundled.id || saved.data.github === bundled.data.github)
+        );
+        const records = [...extraRecords, ...savedRecords.sort(byOrder)].filter(shouldInclude);
 
         if (!records.length) {
             setState(container, emptyMessage);
@@ -211,7 +212,7 @@ async function loadProjects() {
             <a class="details-btn" href="project.html?id=${encodeURIComponent(id)}">Explore project <span aria-hidden="true">↗</span></a>
             </article>`;
         })()}
-    `, "Project details will appear here when available.");
+    `, "Project details will appear here when available.", undefined, [JOURNEY_PLANNER_PROJECT]);
 
     setupProjectVideoPreviews();
     setupProjectCarousel();
