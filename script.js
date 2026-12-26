@@ -196,6 +196,15 @@ function setupProjectVideoPreviews() {
 }
 
 async function loadProjects() {
+    const projectCount = $("#industryProjectCount");
+    const updateProjectCount = () => {
+        if (projectCount) {
+            const cards = document.querySelectorAll("#projectsContainer > .project-item");
+            projectCount.textContent = String(cards.length).padStart(2, "0");
+        }
+    };
+
+    updateProjectCount();
     await renderCollection("projects", "#projectsContainer", ({ id, data }) => `
         ${(() => {
             const project = withProjectPresentation(data, id);
@@ -214,6 +223,7 @@ async function loadProjects() {
         })()}
     `, "Project details will appear here when available.", undefined, [JOURNEY_PLANNER_PROJECT]);
 
+    updateProjectCount();
     setupProjectVideoPreviews();
     setupProjectCarousel();
 }
